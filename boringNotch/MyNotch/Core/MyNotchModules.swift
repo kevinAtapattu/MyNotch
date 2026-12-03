@@ -12,6 +12,10 @@ import Foundation
 enum MyNotchModules {
     static func startAll() {
         ClipboardManager.shared.start()
+        BatteryAlertManager.shared.start()
+        BluetoothMonitor.shared.start()
+        DownloadMonitor.shared.start()
+        FocusMonitor.shared.start()
         #if DEBUG
         DebugHooks.install()
         #endif

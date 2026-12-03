@@ -41,6 +41,8 @@ enum DebugHooks {
             BoringViewCoordinator.shared.firstLaunch = false
             BoringViewCoordinator.shared.helloAnimationRunning = false
             NSApp.windows.filter { $0.identifier?.rawValue == "OnboardingWindow" }.forEach { $0.close() }
+        case "dl:status": try? "\(DownloadMonitor.shared.diagnostics())\n".appendLine(to: FileManager.default.temporaryDirectory.appendingPathComponent("mynotch-debug.log"))
+        case "demo:lowbattery": BatteryAlertManager.shared.previewLowBattery()
         case "demo:activity":
             ActivityCenter.shared.post(NotchActivity(id: "demo", icon: "airpodspro", tint: .blue, title: "AirPods", subtitle: "82%", priority: 70), duration: 20)
         default:
