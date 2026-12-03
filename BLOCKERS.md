@@ -16,3 +16,10 @@ Uses public `INFocusStatusCenter` (on/off only, not which Focus). Needs a one-ti
 
 ## Quick-note typing not verified end to end
 The notch window is a non-activating panel; it only becomes key while the Notes tab is open. Tab renders correctly, but typing could not be tested without GUI input (computer use unavailable).
+
+## Uninstall NotchBox (needs your password)
+/Applications/NotchBox.app is root-owned, so it can't be removed without admin rights (and I don't enter passwords). It's the only notch app found (also no Alcove/NotchNook/DynamicLake). It was NOT running when checked. Run in the Claude Code prompt:
+
+    ! sudo rm -rf /Applications/NotchBox.app
+
+Optional leftovers: ~/Library/Containers/com.tinfine.NotchBox and com.tinfine.NotchBox.SafariEx.

@@ -18,7 +18,22 @@ final class LaunchAtLoginManager: ObservableObject {
     private init() { refresh() }
 
     func refresh() {
-        isEnabled = SMAppService.mainApp.status == .enabled
+        let status = SMAppService.mainApp.status
+        isEnabled = status == .enabled
+        writeStatusFile(status)
+    }
+
+    /// Plain-text snapshot (Application Support/MyNotch/status.txt) so the state can be checked without a UI.
+    private func writeStatusFile(_ status: SMAppService.Status) {
+        let names: [SMAppService.Status: String] = [
+            .notRegistered: "notRegistered", .enabled: "enabled",
+            .requiresApproval: "requiresApproval", .notFound: "notFound",
+        ]
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("MyNotch", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let text = "launchAtLogin=\(names[status] ?? "unknown")\nbundle=\(Bundle.main.bundlePath)\nupdated=\(Date())\n"
+        try? text.write(to: dir.appendingPathComponent("status.txt"), atomically: true, encoding: .utf8)
     }
 
     /// Call once at launch: enables the login item the first time the app runs,
@@ -28,6 +43,8 @@ final class LaunchAtLoginManager: ObservableObject {
             Defaults[.launchAtLoginConfigured] = true
             setEnabled(true)
         } else {
+            // Re-register so the login item points at this bundle (e.g. after moving to /Applications).
+            if SMAppService.mainApp.status == .enabled { try? SMAppService.mainApp.register() }
             refresh()
         }
     }
