@@ -35,6 +35,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Media") {
                     Label("Media", systemImage: "play.laptopcomputer")
                 }
+                NavigationLink(value: "MyNotch") {
+                    Label("MyNotch", systemImage: "sparkles")
+                }
                 NavigationLink(value: "Calendar") {
                     Label("Calendar", systemImage: "calendar")
                 }
@@ -76,6 +79,8 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
+                case "MyNotch":
+                    MyNotchSettings()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":

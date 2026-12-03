@@ -23,6 +23,7 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
+    @ObservedObject var activityCenter = ActivityCenter.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -58,10 +59,20 @@ struct ContentView: View {
         )
     }
 
+    /// A MyNotch live activity (timer, bluetooth, download, ...) to show in the closed notch, if any.
+    private var activeMyActivity: NotchActivity? {
+        guard vm.notchState == .closed, !vm.hideOnClosed, !coordinator.helloAnimationRunning,
+              !(coordinator.sneakPeek.show && coordinator.sneakPeek.type != .music)
+        else { return nil }
+        return activityCenter.displayed
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
-        if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+        if activeMyActivity != nil {
+            chinWidth += 2 * myActivitySideWidth
+        } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
@@ -257,7 +268,9 @@ struct ContentView: View {
                     .padding(.top, 40)
                     Spacer()
                 } else {
-                    if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+                    if let activity = activeMyActivity {
+                        MyActivityStrip(activity: activity)
+                    } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {
                         HStack(spacing: 0) {
@@ -349,6 +362,12 @@ struct ContentView: View {
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
+                    case .timer:
+                        TimerView()
+                    case .clipboard:
+                        ClipboardView()
+                    case .notes:
+                        NotesView()
                     }
                 }
                 .transition(

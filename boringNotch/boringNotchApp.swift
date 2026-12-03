@@ -50,6 +50,7 @@ struct DynamicNotchApp: App {
 }
 
 class AppDelegate: NSObject, NSApplicationDelegate {
+    static weak var shared: AppDelegate?
     var statusItem: NSStatusItem?
     var windows: [String: NSWindow] = [:] // UUID -> NSWindow
     var viewModels: [String: BoringViewModel] = [:] // UUID -> BoringViewModel
@@ -280,8 +281,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppDelegate.shared = self
         NSApp.setActivationPolicy(.accessory)
         LaunchAtLoginManager.shared.applyDefaultOnFirstLaunch()
+        MyNotchModules.startAll()
 
         // Recover after sleep/wake and display sleep: windows can be dropped or mispositioned.
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
